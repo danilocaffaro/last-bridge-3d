@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Last Bridge: Enxame 3D</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+      <div id="damage-vignette"></div>
+
+      <!-- Floating screen-space popups & squad count badge -->
+      <div id="popups"></div>
+      <div id="squad-badge" class="hidden">
+        <span class="squad-badge-icon">👥</span>
+        <span id="squad-badge-count">4</span>
+      </div>
+
+      <!-- Event Banner (toasts) -->
+      <div id="event-banner" class="hidden"></div>
+
+      <!-- In-game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="hud-pill pill-squad" title="Soldados no esquadrão">
+            <span class="pill-icon">👥</span>
+            <span id="hud-squad">4</span>
+          </div>
+          <div class="hud-pill pill-weapon" id="hud-weapon-pill" title="Arma ativa">
+            <span class="pill-icon">🔫</span>
+            <span class="weapon-cat-tag cat-standard" id="hud-weapon-cat">ASSALTO</span>
+            <span id="hud-weapon">FUZIL TÁTICO</span>
+          </div>
+          <div class="hud-pill pill-dps" id="hud-dps-pill" title="Dano por segundo do esquadrão">
+            <span id="hud-dps">⚡ 0 DPS</span>
+          </div>
+          <div class="hud-pill pill-tier" title="Nível de upgrade automático">
+            <span id="hud-tier">Nv. 1</span>
+          </div>
+          <div class="hud-pill pill-combo hidden" id="combo-badge" title="Combo de eliminações">
+            <span>🔥</span>
+            <span id="combo-count">0×</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="stage-label" id="hud-stage-name">FASE 1 — Ponte da Quarentena</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="hud-progress-fill"></div>
+            <div class="progress-boss-marker" title="Chefão">💀</div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-mute" class="icon-btn" type="button" aria-label="Som">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="Pausar">⏸</button>
+        </div>
+      </div>
+
+      <!-- Boss HUD -->
+      <div id="boss-hud" class="hidden">
+        <div class="boss-header">
+          <span class="boss-skull">💀</span>
+          <span id="boss-name">TITÃ ZUMBI</span>
+          <span id="boss-hp-text">1000 / 1000</span>
+        </div>
+        <div class="boss-hp-track">
+          <div class="boss-hp-fill" id="boss-hp-fill"></div>
+        </div>
+      </div>
+
+      <!-- Airstrike Tactical Ultimate Button -->
+      <div class="squad-roster-bar hidden" id="squad-roster-bar">
+        <div class="class-chip chip-elite" id="hud-class-elite" title="Elite (curto alcance, resistente)">
+          <span class="class-icon">🔥</span>
+          <span class="class-label">ELITE</span>
+          <strong class="class-count" id="hud-count-elite">1</strong>
+        </div>
+        <div class="class-chip chip-soldier" id="hud-class-soldier" title="Soldados (fuzil/arma ativa)">
+          <span class="class-icon">🪖</span>
+          <span class="class-label">SOLD.</span>
+          <strong class="class-count" id="hud-count-soldier">3</strong>
+        </div>
+        <div class="class-chip chip-sniper" id="hud-class-sniper" title="Snipers (longo alcance, crítico, perfurante)">
+          <span class="class-icon">🎯</span>
+          <span class="class-label">SNIPER</span>
+          <strong class="class-count" id="hud-count-sniper">1</strong>
+        </div>
+        <div class="class-chip chip-heavy" id="hud-class-heavy" title="Artilheiros (foguetes explosivos em área)">
+          <span class="class-icon">🚀</span>
+          <span class="class-label">ARTILH.</span>
+          <strong class="class-count" id="hud-count-heavy">0</strong>
+        </div>
+      </div>
+
+      <button id="btn-airstrike" class="airstrike-btn hidden" type="button" disabled>
+        <div class="airstrike-fill" id="airstrike-fill"></div>
+        <div class="airstrike-content">
+          <span class="airstrike-icon">✈️</span>
+          <div class="airstrike-text">
+            <strong>ATAQUE AÉREO</strong>
+            <small id="airstrike-status">0%</small>
+          </div>
+        </div>
+      </button>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="overlay">
+        <div class="overlay-card start-card">
+          <div class="title-badge">SOBREVIVÊNCIA • CORREDOR 3D</div>
+          <h1 class="game-title">
+            LAST BRIDGE
+            <span class="game-subtitle">ENXAME 3D</span>
+          </h1>
+
+          <div class="stage-preview">
+            <div class="stage-preview-title" id="start-stage-name">
+              FASE 1 — Ponte da Quarentena
+            </div>
+            <div class="upgrade-chips" id="start-upgrades"></div>
+          </div>
+
+          <button id="btn-play" class="cta-btn btn-primary" type="button">
+            ▶ JOGAR
+          </button>
+
+          <button id="btn-reset" class="ghost-btn hidden" type="button">
+            Resetar Progresso
+          </button>
+
+          <p class="controls-hint">
+            Arraste o mouse/dedo ou use <kbd>A</kbd>/<kbd>D</kbd> ou <kbd>←</kbd>/<kbd>→</kbd> para mover o esquadrão
+          </p>
+        </div>
+      </div>
+
+      <!-- Pause Screen -->
+      <div id="pause-screen" class="overlay hidden">
+        <div class="overlay-card compact-card">
+          <h2 class="overlay-title">PAUSADO</h2>
+          <div class="button-stack">
+            <button id="btn-resume" class="cta-btn btn-primary" type="button">
+              CONTINUAR
+            </button>
+            <button id="btn-restart-pause" class="cta-btn btn-secondary" type="button">
+              REINICIAR FASE
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory / Auto-Upgrade Screen -->
+      <div id="victory-screen" class="overlay hidden">
+        <div class="overlay-card victory-card">
+          <div class="title-badge badge-victory">VITÓRIA!</div>
+          <h2 class="overlay-title" id="victory-title">FASE 1 CONCLUÍDA!</h2>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-value" id="stat-kills">0</div>
+              <div class="stat-label">Zumbis Eliminados</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="stat-max-squad">0</div>
+              <div class="stat-label">Máx. Soldados</div>
+            </div>
+          </div>
+
+          <div class="auto-upgrade-card">
+            <div class="auto-upgrade-title">⚡ UPGRADES AUTOMÁTICOS DESBLOQUEADOS</div>
+            <ul class="auto-upgrade-list" id="victory-upgrades-list"></ul>
+          </div>
+
+          <button id="btn-next-stage" class="cta-btn btn-victory" type="button">
+            PRÓXIMA FASE →
+          </button>
+        </div>
+      </div>
+
+      <!-- Defeat Screen -->
+      <div id="defeat-screen" class="overlay hidden">
+        <div class="overlay-card defeat-card">
+          <div class="title-badge badge-defeat">DERROTA</div>
+          <h2 class="overlay-title">ESQUADRÃO ELIMINADO!</h2>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-value" id="defeat-progress">0%</div>
+              <div class="stat-label">Progresso na Ponte</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="defeat-kills">0</div>
+              <div class="stat-label">Zumbis Eliminados</div>
+            </div>
+          </div>
+
+          <button id="btn-retry" class="cta-btn btn-danger" type="button">
+            ↻ TENTAR NOVAMENTE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
